@@ -21,6 +21,8 @@ symlink to this file.
   and BMP. Keep it that way while 3.1.x is in use.
 - `Microsoft.Data.SqlClient` and `System.Drawing.Common` are referenced only to
   lift the old versions that FluentMigrator pulls in.
+- `SelfContained` is set explicitly for runtime-specific builds, since .NET 8 no
+  longer implies it and the image has no .NET runtime of its own.
 - NuGet advisories are warnings, not build errors.
 
 ## Build and test
@@ -51,6 +53,10 @@ inside the SDK image.
 Before a deploy, start the image on a copy of each instance's `/config` with
 its indexers, download clients, import lists and notifications disabled and no
 egress, and compare author and book counts with the live instance.
+A NetworkPolicy does not isolate a pod in `media-suite`, because the
+namespace's `internet-egress` policy still allows it out. Use a
+CiliumNetworkPolicy with `egressDeny` to `all`, and check it before copying any
+config in.
 
 ## Merge upstream
 
