@@ -31,6 +31,7 @@ RUN --mount=type=cache,target=/root/.nuget/packages,id=bookshelf-nuget \
     *) echo "Unknown architecture: $TARGETARCH" && exit 1 ;; \
     esac && \
     ./build.sh --backend -f net10.0 -r "$RID" && \
+    test -f "_output/net10.0/$RID/publish/libcoreclr.so" && \
     mkdir -p /app/readarr && \
     cp -r "_output/net10.0/$RID/publish" /app/readarr/bin
 

@@ -65,6 +65,11 @@
     <DebugSymbols>true</DebugSymbols>
   </PropertyGroup>
 
+  <!-- Since .NET 8 a runtime identifier no longer implies self-contained; the image has no .NET runtime -->
+  <PropertyGroup Condition="'$(ReadarrOutputType)'!='Test' and '$(RuntimeIdentifier)'!=''">
+    <SelfContained>true</SelfContained>
+  </PropertyGroup>
+
   <!-- Test projects need bindingRedirects -->
   <PropertyGroup Condition="'$(ReadarrOutputType)'=='Test'">
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
