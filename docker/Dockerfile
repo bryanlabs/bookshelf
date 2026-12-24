@@ -2,7 +2,7 @@
 
 # Both build stages run on the builder's own platform; only the published
 # runtime identifier follows the target platform.
-FROM --platform=$BUILDPLATFORM node:20.19.4-bookworm@sha256:572a90df10a58ebb7d3f223d661d964a6c2383a9c2b5763162b4f631c53dc56a AS frontend
+FROM --platform=$BUILDPLATFORM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS frontend
 WORKDIR /src
 COPY package.json yarn.lock .yarnrc ./
 RUN --mount=type=cache,target=/usr/local/share/.cache/yarn,id=bookshelf-yarn \
@@ -11,7 +11,7 @@ COPY tsconfig.json ./
 COPY frontend frontend
 RUN yarn run build --env production
 
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:6.0@sha256:c8fdd06e430de9f4ddd066b475ea350d771f341b77dd5ff4c2fafa748e3f2ef2 AS backend
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e AS backend
 ARG TARGETARCH
 ARG READARRVERSION
 ARG GIT_BRANCH=develop
@@ -30,9 +30,9 @@ RUN --mount=type=cache,target=/root/.nuget/packages,id=bookshelf-nuget \
     arm64) RID=linux-musl-arm64 ;; \
     *) echo "Unknown architecture: $TARGETARCH" && exit 1 ;; \
     esac && \
-    ./build.sh --backend -f net6.0 -r "$RID" && \
+    ./build.sh --backend -f net10.0 -r "$RID" && \
     mkdir -p /app/readarr && \
-    cp -r "_output/net6.0/$RID/publish" /app/readarr/bin
+    cp -r "_output/net10.0/$RID/publish" /app/readarr/bin
 
 FROM ghcr.io/linuxserver/baseimage-alpine:3.24@sha256:9ef3f082b77939b6720b3f25a061029f30f07c4bedf5f428d905aa4d53888e4f
 

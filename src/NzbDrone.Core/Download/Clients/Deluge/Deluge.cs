@@ -155,7 +155,7 @@ namespace NzbDrone.Core.Download.Clients.Deluge
                 {
                     item.RemainingTime = TimeSpan.FromSeconds(torrent.Eta);
                 }
-                catch (OverflowException ex)
+                catch (Exception ex) when (ex is OverflowException or ArgumentOutOfRangeException)
                 {
                     _logger.Debug(ex, "ETA for {0} is too long: {1}", torrent.Name, torrent.Eta);
                     item.RemainingTime = TimeSpan.MaxValue;

@@ -1,7 +1,12 @@
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats;
+using SixLabors.ImageSharp.Formats.Bmp;
+using SixLabors.ImageSharp.Formats.Gif;
 using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.Formats.Png;
+using SixLabors.ImageSharp.Formats.Webp;
 using SixLabors.ImageSharp.Processing;
 
 namespace NzbDrone.Core.MediaCover
@@ -13,6 +18,14 @@ namespace NzbDrone.Core.MediaCover
 
     public class ImageResizer : IImageResizer
     {
+        // Covers come from the internet, so TIFF and the other formats covers never use stay disabled
+        private static readonly SixLabors.ImageSharp.Configuration ImageConfiguration = new (
+            new JpegConfigurationModule(),
+            new PngConfigurationModule(),
+            new GifConfigurationModule(),
+            new WebpConfigurationModule(),
+            new BmpConfigurationModule());
+
         private readonly IDiskProvider _diskProvider;
         private readonly bool _enabled;
 
@@ -23,7 +36,7 @@ namespace NzbDrone.Core.MediaCover
             _enabled = true;
 
             // Thumbnails don't need super high quality
-            SixLabors.ImageSharp.Configuration.Default.ImageFormatsManager.SetEncoder(JpegFormat.Instance, new JpegEncoder
+            ImageConfiguration.ImageFormatsManager.SetEncoder(JpegFormat.Instance, new JpegEncoder
             {
                 Quality = 92
             });
@@ -38,7 +51,7 @@ namespace NzbDrone.Core.MediaCover
 
             try
             {
-                using var image = Image.Load(source);
+                using var image = Image.Load(new DecoderOptions { Configuration = ImageConfiguration }, source);
                 image.Mutate(x => x.Resize(0, height));
                 image.Save(destination);
             }
