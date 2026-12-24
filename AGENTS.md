@@ -23,6 +23,9 @@ symlink to this file.
   lift the old versions that FluentMigrator pulls in.
 - `SelfContained` is set explicitly for runtime-specific builds, since .NET 8 no
   longer implies it and the image has no .NET runtime of its own.
+- `Startup.cs` turns off implicit `[FromServices]` parameters. DryIoc resolves
+  any concrete type, so with them on every API request body is silently replaced
+  by an empty resource. No unit test covers this.
 - NuGet advisories are warnings, not build errors.
 
 ## Build and test
@@ -52,7 +55,8 @@ inside the SDK image.
 
 Before a deploy, start the image on a copy of each instance's `/config` with
 its indexers, download clients, import lists and notifications disabled and no
-egress, and compare author and book counts with the live instance.
+egress, and compare author and book counts with the live instance. Test
+writes as well as reads: save a tag, an author and a settings page.
 A NetworkPolicy does not isolate a pod in `media-suite`, because the
 namespace's `internet-egress` policy still allows it out. Use a
 CiliumNetworkPolicy with `egressDeny` to `all`, and check it before copying any
